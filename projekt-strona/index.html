@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testuj Polskę — Quizy i testy</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<header>
+  <nav class="nav">
+    <div class="logo">TESTUJ<span>POLSKĘ</span><small>SPRAWDŹ SWOJĄ WIEDZĘ</small></div>
+    <div class="nav-actions">
+  <button class="btn btn-light" onclick="showHome()">🏠 Strona główna</button>
+  <button class="btn btn-primary" onclick="document.getElementById('quizy').scrollIntoView({behavior:'smooth'})">Testy</button>
+  <span id="userInfo"></span>
+  <button class="btn btn-primary" id="authButton" onclick="openAuth()">Zaloguj się</button>
+  <button class="btn btn-light" id="logoutButton" onclick="logout()" hidden>Wyloguj</button>
+</div>
+  </nav>
+  <div class="auth-overlay" id="authOverlay" hidden>
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+
+    <h2 id="authTitle">Logowanie</h2>
+    <p id="authDescription">Zaloguj się na swoje konto.</p>
+
+    <form id="authForm">
+      <div id="usernameField" hidden>
+        <label for="authUsername">Login</label>
+        <input id="authUsername" type="text" minlength="3" maxlength="40">
+      </div>
+
+      <div id="emailField" hidden>
+        <label for="authEmail">E-mail</label>
+        <input id="authEmail" type="email" maxlength="190">
+      </div>
+
+      <div id="loginField">
+        <label for="authLogin">Login lub e-mail</label>
+        <input id="authLogin" type="text" autocomplete="username">
+      </div>
+
+      <label for="authPassword">Hasło</label>
+      <input id="authPassword" type="password" minlength="8" autocomplete="current-password" required>
+
+      <p id="authMessage" class="notice" aria-live="polite"></p>
+      <button class="btn btn-primary auth-submit" type="submit">Zaloguj się</button>
+    </form>
+
+    <p class="auth-switch">
+      Nie masz konta?
+      <button type="button" onclick="switchAuth()">Zarejestruj się</button>
+    </p>
+  </div>
+</div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">🇵🇱 Polska w pytaniach</div>
+      <h1>Ile wiesz o <span>Polsce?</span></h1>
+      <p>Sprawdzaj wiedzę, rozwiązuj quizy, zdobywaj punkty i dziel się opinią z innymi. Nauka może być świetną zabawą!</p>
+      <div class="hero-search">
+        <input id="heroSearch" placeholder="Szukaj testu, np. historia..." aria-label="Szukaj testu">
+        <button class="btn btn-primary" onclick="searchFromHero()">Szukaj</button>
+      </div>
+    </div>
+    <div class="hero-art">🇵🇱<p>Twoja wiedza. Twoje wyzwanie.</p></div>
+  </div>
+</section>
+
+<main>
+  <section id="homeView" class="view active">
+    <div class="stats">
+      <div class="stat"><strong id="quizCount">0</strong><span>Dostępne testy</span></div>
+      <div class="stat"><strong id="solvedCount">0</strong><span>Ukończone podejścia</span></div>
+      <div class="stat"><strong id="pointsCount">0</strong><span>Zdobyte punkty</span></div>
+    </div>
+
+    <div id="quizy">
+      <div class="section-heading">
+        <div><h2>Odkryj testy</h2><p>Wybierz kategorię i sprawdź, co już wiesz.</p></div>
+      </div>
+      <div class="categories" id="categories"></div>
+      <div class="filters">
+        <input id="searchInput" placeholder="🔎  Wyszukaj test..." aria-label="Wyszukaj test">
+        <select id="sortSelect" aria-label="Sortowanie testów">
+          <option value="default">Domyślna kolejność</option>
+          <option value="rating">Najwyżej oceniane</option>
+          <option value="title">Alfabetycznie</option>
+          <option value="questions">Najwięcej pytań</option>
+        </select>
+      </div>
+      <div class="quiz-grid" id="quizGrid"></div>
+    </div>
+  </section>
+
+  <section id="testView" class="view">
+    <button class="btn btn-light back-btn" onclick="showHome()">← Wróć do testów</button>
+    <div class="test-layout">
+      <div>
+        <div class="panel" id="testPanel"></div>
+        <div class="panel" id="discussionPanel"></div>
+      </div>
+      <aside>
+        <div class="panel">
+          <h3 class="panel-title">📊 O tym teście</h3>
+          <div class="mini-stat"><span>Kategoria</span><strong id="sideCategory"></strong></div>
+          <div class="mini-stat"><span>Liczba pytań</span><strong id="sideQuestions"></strong></div>
+          <div class="mini-stat"><span>Średnia ocena</span><strong id="sideRating"></strong></div>
+          <div class="mini-stat"><span>Ukończono podejść</span><strong id="sideSolved"></strong></div>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">⭐ Oceń test</h3>
+          <p class="muted small">Jak oceniasz ten quiz?</p>
+          <div class="stars" id="ratingStars"></div>
+          <div id="ratingMessage" class="notice"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer><strong>TESTUJ POLSKĘ</strong> — ucz się, sprawdzaj i odkrywaj.<br><br>Projekt demonstracyjny. Dane zapisują się w pamięci tej przeglądarki.</footer>
+</body>
+</html>
