@@ -289,6 +289,92 @@ categoryButtons();
 renderQuizzes();
 updateStats();
 
+
+// --- QUIZ DNIA ---
+let dailyQuizData = null;
+let dailyQuizSubmitting = false;
+
+function formatDailyDate(dateString) {
+  const date = new Date(`${dateString}T12:00:00`);
+  return date.toLocaleDateString("pl-PL", { day:"numeric", month:"long", year:"numeric" });
+}
+
+async function loadDailyQuiz() {
+  const content = document.getElementById("dailyQuizContent");
+  if (!content) return;
+  content.innerHTML = '<p class="muted">Ładowanie quizu dnia...</p>';
+  try {
+    const data = await authRequest("daily_quiz");
+    dailyQuizData = data;
+    document.getElementById("dailyQuizDate").textContent = formatDailyDate(data.date);
+    renderDailyQuiz();
+  } catch (error) {
+    content.innerHTML = `<p class="notice">Nie udało się wczytać quizu dnia: ${escapeHTML(error.message)}</p>`;
+  }
+}
+
+function renderDailyQuiz() {
+  const content = document.getElementById("dailyQuizContent");
+  if (!content || !dailyQuizData) return;
+  const data = dailyQuizData;
+
+  if (!data.loggedIn) {
+    content.innerHTML = `
+      <div class="daily-quiz-question">${escapeHTML(data.question)}</div>
+      <div class="daily-quiz-answers">${data.answers.map((answer, index) => `
+        <button class="daily-answer" disabled>${String.fromCharCode(65 + index)}. ${escapeHTML(answer)}</button>
+      `).join("")}</div>
+      <div class="daily-quiz-locked">
+        <span>🔒</span><div><strong>Zaloguj się, aby rozwiązać quiz dnia</strong><p>Twoja odpowiedź i zdobyty punkt zostaną zapisane na koncie.</p></div>
+        <button class="btn btn-primary" onclick="openAuth()">Zaloguj się</button>
+      </div>`;
+    return;
+  }
+
+  if (data.completed) {
+    content.innerHTML = `
+      <div class="daily-status ${data.isCorrect ? "daily-success" : "daily-missed"}">${data.isCorrect ? "🎉 Brawo! Poprawna odpowiedź." : "📚 Quiz dnia ukończony."}</div>
+      <div class="daily-quiz-question">${escapeHTML(data.question)}</div>
+      <div class="daily-quiz-answers">${data.answers.map((answer, index) => {
+        let state = "";
+        if (index === data.correctAnswer) state = "daily-correct";
+        else if (index === data.selectedAnswer) state = "daily-wrong";
+        return `<div class="daily-answer ${state}">${String.fromCharCode(65 + index)}. ${escapeHTML(answer)} ${index === data.correctAnswer ? "✓" : index === data.selectedAnswer ? "✕" : ""}</div>`;
+      }).join("")}</div>
+      <p class="daily-explanation">${escapeHTML(data.info)}</p>
+      <p class="notice">Dzisiejszy quiz został już zaliczony. Wróć jutro po nowe pytanie!</p>`;
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="daily-quiz-question">${escapeHTML(data.question)}</div>
+    <div class="daily-quiz-answers">${data.answers.map((answer, index) => `
+      <button class="daily-answer" id="dailyAnswer${index}" onclick="submitDailyAnswer(${index})">${String.fromCharCode(65 + index)}. ${escapeHTML(answer)}</button>
+    `).join("")}</div>
+    <p class="notice">Możesz podejść do quizu dnia tylko raz. Poprawna odpowiedź daje 1 punkt.</p>`;
+}
+
+async function submitDailyAnswer(answer) {
+  if (dailyQuizSubmitting || !dailyQuizData || dailyQuizData.completed) return;
+  dailyQuizSubmitting = true;
+  document.querySelectorAll(".daily-answer").forEach(button => button.disabled = true);
+  try {
+    const result = await authRequest("daily_quiz_answer", {answer});
+    dailyQuizData.completed = true;
+    dailyQuizData.isCorrect = result.isCorrect;
+    dailyQuizData.selectedAnswer = answer;
+    dailyQuizData.correctAnswer = result.correctAnswer;
+    dailyQuizData.info = result.info;
+    renderDailyQuiz();
+    loadLeaderboard();
+    updateStats();
+  } catch (error) {
+    document.getElementById("dailyQuizContent").innerHTML = `<p class="notice">${escapeHTML(error.message)}</p><button class="btn btn-light" onclick="loadDailyQuiz()">Spróbuj ponownie</button>`;
+  } finally {
+    dailyQuizSubmitting = false;
+  }
+}
+
 // --- LOGOWANIE I REJESTRACJA ---
 let currentUser = null;
 let authMode = "login";
@@ -348,6 +434,7 @@ document.getElementById("authForm").addEventListener("submit", async event => {
     currentUser = result.user;
     updateUserInterface();
     loadLeaderboard();
+    loadDailyQuiz();
     closeAuth();
     alert(result.message);
   } catch (error) {
@@ -368,6 +455,7 @@ async function logout() {
     currentUser = null;
     updateUserInterface();
     loadLeaderboard();
+    loadDailyQuiz();
     alert("Wylogowano pomyślnie.");
   } catch (error) { alert(error.message); }
 }
@@ -377,6 +465,7 @@ async function checkLogin() {
     currentUser = result.user;
     updateUserInterface();
     loadLeaderboard();
+    loadDailyQuiz();
   } catch (error) { console.error("Nie udało się sprawdzić sesji:", error); }
 }
 
