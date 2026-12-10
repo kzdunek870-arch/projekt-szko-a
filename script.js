@@ -11,7 +11,7 @@ const quizzes = [
     ]
   },
   {
-    id: 2, title: "Geografia Polski", category: "Geografia", emoji: "🗺️",
+    id: 2, title: "Geografia Polski", category: "Geografia", emoji: "🗺�?,
     description: "Miasta, rzeki, góry i granice naszego kraju.",
     questions: [
       {q:"Jaka jest stolica Polski?",a:["Kraków","Warszawa","Gdańsk","Poznań"],correct:1,info:"Stolicą Polski jest Warszawa."},
@@ -47,9 +47,9 @@ const quizzes = [
     id: 5, title: "Polska kultura", category: "Kultura", emoji: "🎭",
     description: "Literatura, muzyka, sztuka i polscy twórcy.",
     questions: [
-      {q:"Kto napisał „Pana Tadeusza”?",a:["Juliusz Słowacki","Adam Mickiewicz","Henryk Sienkiewicz","Bolesław Prus"],correct:1,info:"Pan Tadeusz to epopeja narodowa Adama Mickiewicza."},
+      {q:"Kto napisał „Pana Tadeusza�?",a:["Juliusz Słowacki","Adam Mickiewicz","Henryk Sienkiewicz","Bolesław Prus"],correct:1,info:"Pan Tadeusz to epopeja narodowa Adama Mickiewicza."},
       {q:"Który polski kompozytor tworzył słynne polonezy i mazurki?",a:["Fryderyk Chopin","Stanisław Moniuszko","Witold Lutosławski","Krzysztof Penderecki"],correct:0,info:"Fryderyk Chopin zasłynął m.in. z mazurków i polonezów."},
-      {q:"Kto napisał „Quo vadis”?",a:["Adam Mickiewicz","Henryk Sienkiewicz","Stefan Żeromski","Wisława Szymborska"],correct:1,info:"Autorem powieści jest Henryk Sienkiewicz."},
+      {q:"Kto napisał „Quo vadis�?",a:["Adam Mickiewicz","Henryk Sienkiewicz","Stefan Żeromski","Wisława Szymborska"],correct:1,info:"Autorem powieści jest Henryk Sienkiewicz."},
       {q:"Która polska poetka otrzymała literacką Nagrodę Nobla w 1996 roku?",a:["Maria Konopnicka","Wisława Szymborska","Eliza Orzeszkowa","Halina Poświatowska"],correct:1,info:"Wisława Szymborska otrzymała Nagrodę Nobla w dziedzinie literatury w 1996 roku."},
       {q:"W którym mieście znajduje się Wawel?",a:["Warszawa","Kraków","Wrocław","Toruń"],correct:1,info:"Zamek Królewski na Wawelu znajduje się w Krakowie."}
     ]
@@ -127,8 +127,8 @@ function renderQuizzes() {
       <div class="card-art">${q.emoji}</div>
       <div class="card-body">
         <span class="tag">${q.category}</span><h3>${q.title}</h3><p>${q.description}</p>
-        <div class="card-meta"><span>📝 ${q.questions.length} pytań</span><span>⭐ ${rating ? rating.toFixed(1) : "Brak ocen"}</span><span>💬 ${(comments[q.id] || []).length}</span><span>✓ ${count} podejść</span></div>
-        <button class="btn btn-primary" onclick="openQuiz(${q.id})">Rozwiąż test →</button>
+        <div class="card-meta"><span>📝 ${q.questions.length} pytań</span><span>�?${rating ? rating.toFixed(1) : "Brak ocen"}</span><span>💬 ${(comments[q.id] || []).length}</span><span>�?${count} podejść</span></div>
+        <button class="btn btn-primary" onclick="openQuiz(${q.id})">Rozwiąż test �?/button>
       </div></article>`;
   }).join("");
 }
@@ -149,6 +149,7 @@ function searchFromHero() {
 function showHome() {
   document.getElementById("homeView").classList.add("active");
   document.getElementById("testView").classList.remove("active");
+  document.getElementById("profileView").classList.remove("active");
   currentQuiz = null;
   updateStats();
   renderQuizzes();
@@ -160,6 +161,7 @@ function openQuiz(id) {
   answers = [];
   finished = false;
   document.getElementById("homeView").classList.remove("active");
+  document.getElementById("profileView").classList.remove("active");
   document.getElementById("testView").classList.add("active");
   document.getElementById("sideCategory").textContent = currentQuiz.category;
   document.getElementById("sideQuestions").textContent = currentQuiz.questions.length;
@@ -197,8 +199,8 @@ function renderTest() {
     <h3 class="question">${questionIndex+1}. ${q.q}</h3>
     <div>${q.a.map((a,i) => `<label class="answer ${selected === i ? 'selected' : ''}">
       <input type="radio" name="answer" value="${i}" ${selected === i ? "checked" : ""} onchange="selectAnswer(${i})"><span>${escapeHTML(a)}</span></label>`).join("")}</div>
-    <div class="test-bottom"><button class="btn btn-light" onclick="previousQuestion()" ${questionIndex === 0 ? "disabled" : ""}>← Wstecz</button>
-    <button class="btn btn-primary" onclick="nextQuestion()">${questionIndex === currentQuiz.questions.length-1 ? "Zakończ test ✓" : "Dalej →"}</button></div>
+    <div class="test-bottom"><button class="btn btn-light" onclick="previousQuestion()" ${questionIndex === 0 ? "disabled" : ""}>�?Wstecz</button>
+    <button class="btn btn-primary" onclick="nextQuestion()">${questionIndex === currentQuiz.questions.length-1 ? "Zakończ test �? : "Dalej �?}</button></div>
     <p class="notice">Wybierz jedną odpowiedź. Wynik zobaczysz po zakończeniu testu.</p>`;
 }
 function selectAnswer(i) { answers[questionIndex] = i; renderTest(); }
@@ -239,7 +241,7 @@ function renderRating() {
   const mine = list.find(r => r.owner === "local-user");
   const average = averageRating(currentQuiz.id);
   document.getElementById("ratingStars").innerHTML = [1,2,3,4,5].map(n =>
-    `<button class="star-btn ${mine && n <= mine.value ? 'chosen' : ''}" aria-label="Oceń na ${n}" onclick="rateQuiz(${n})">★</button>`
+    `<button class="star-btn ${mine && n <= mine.value ? 'chosen' : ''}" aria-label="Oceń na ${n}" onclick="rateQuiz(${n})">�?/button>`
   ).join("");
   document.getElementById("ratingMessage").textContent = mine
     ? `Twoja ocena: ${mine.value}/5. Średnia: ${average.toFixed(1)} (${list.length} ocen).`
@@ -339,7 +341,7 @@ function renderDailyQuiz() {
         let state = "";
         if (index === data.correctAnswer) state = "daily-correct";
         else if (index === data.selectedAnswer) state = "daily-wrong";
-        return `<div class="daily-answer ${state}">${String.fromCharCode(65 + index)}. ${escapeHTML(answer)} ${index === data.correctAnswer ? "✓" : index === data.selectedAnswer ? "✕" : ""}</div>`;
+        return `<div class="daily-answer ${state}">${String.fromCharCode(65 + index)}. ${escapeHTML(answer)} ${index === data.correctAnswer ? "�? : index === data.selectedAnswer ? "�? : ""}</div>`;
       }).join("")}</div>
       <p class="daily-explanation">${escapeHTML(data.info)}</p>
       <p class="notice">Dzisiejszy quiz został już zaliczony. Wróć jutro po nowe pytanie!</p>`;
@@ -446,8 +448,35 @@ function updateUserInterface() {
   document.getElementById("userInfo").textContent = currentUser ? `👤 ${currentUser.username}` : "";
   document.getElementById("authButton").hidden = !!currentUser;
   document.getElementById("logoutButton").hidden = !currentUser;
+  document.getElementById("profileButton").hidden = !currentUser;
   const notice = document.getElementById("rankingNotice");
   if (notice) notice.textContent = currentUser ? `Zalogowano jako ${currentUser.username}. Każdy ukończony quiz dodaje zdobyte punkty do rankingu.` : "Zaloguj się i rozwiązuj quizy, aby pojawić się w rankingu. Punkty zapisują się na Twoim koncie.";
+}
+async function showProfile() {
+  if (!currentUser) { openAuth(); return; }
+  document.getElementById("homeView").classList.remove("active");
+  document.getElementById("testView").classList.remove("active");
+  document.getElementById("profileView").classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+  await loadProfile();
+}
+
+async function loadProfile() {
+  const name = document.getElementById("profileUsername");
+  name.textContent = "Ładowanie profilu...";
+  try {
+    const result = await authRequest("profile");
+    const profile = result.profile;
+    document.getElementById("profileUsername").textContent = profile.username;
+    document.getElementById("profileEmail").textContent = profile.email;
+    document.getElementById("profilePoints").textContent = profile.points;
+    document.getElementById("profileSolved").textContent = profile.solved;
+    document.getElementById("profileRank").textContent = profile.rank ? `${profile.rank}.` : "�?;
+    document.getElementById("profileRole").textContent = profile.role === "admin" ? "Administrator" : "Użytkownik";
+  } catch (error) {
+    name.textContent = "Nie udało się wczytać profilu";
+    document.getElementById("profileEmail").textContent = error.message;
+  }
 }
 async function logout() {
   try {

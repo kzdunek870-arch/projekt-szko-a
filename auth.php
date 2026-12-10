@@ -93,6 +93,24 @@ if ($action === 'daily_quiz_answer') {
 }
 
 
+if ($action === 'profile') {
+  if (empty($_SESSION['user']['id'])) respond(['success'=>false,'message'=>'Zaloguj się, aby zobaczyć profil.'],401);
+  $userId = (int)$_SESSION['user']['id'];
+  $stmt = $pdo->prepare("SELECT u.id, u.username, u.email, u.role, COALESCE(s.points,0) AS points, COALESCE(s.solved,0) AS solved FROM users u LEFT JOIN user_stats s ON s.user_id=u.id WHERE u.id=? LIMIT 1");
+  $stmt->execute([$userId]);
+  $profile = $stmt->fetch();
+  if (!$profile) respond(['success'=>false,'message'=>'Nie znaleziono użytkownika.'],404);
+  $ranking = $pdo->query("SELECT u.id FROM users u LEFT JOIN user_stats s ON s.user_id=u.id ORDER BY COALESCE(s.points,0) DESC, COALESCE(s.solved,0) DESC, u.username ASC")->fetchAll();
+  $rank = null;
+  foreach ($ranking as $index => $entry) {
+    if ((int)$entry['id'] === $userId) { $rank = $index + 1; break; }
+  }
+  respond(['success'=>true,'profile'=>[
+    'username'=>$profile['username'], 'email'=>$profile['email'], 'role'=>$profile['role'],
+    'points'=>(int)$profile['points'], 'solved'=>(int)$profile['solved'], 'rank'=>$rank
+  ]]);
+}
+
 if ($action === 'me') respond(['success'=>true,'user'=>$_SESSION['user'] ?? null]);
 if ($action === 'leaderboard') {
   $rows=$pdo->query('SELECT u.username, s.points, s.solved FROM user_stats s JOIN users u ON u.id=s.user_id ORDER BY s.points DESC, s.solved DESC, u.username ASC LIMIT 20')->fetchAll();

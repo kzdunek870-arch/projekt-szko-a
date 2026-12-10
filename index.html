@@ -17,6 +17,7 @@
   <button class="btn btn-light" onclick="document.getElementById('ranking').scrollIntoView({behavior:'smooth'})">🏆 Ranking</button>
   <span id="userInfo"></span>
   <button class="btn btn-primary" id="authButton" onclick="openAuth()">Zaloguj się</button>
+  <button class="btn btn-light" id="profileButton" onclick="showProfile()" hidden>👤 Profil</button>
   <button class="btn btn-light" id="logoutButton" onclick="logout()" hidden>Wyloguj</button>
 </div>
   </nav>
@@ -146,6 +147,21 @@
           <div id="ratingMessage" class="notice"></div>
         </div>
       </aside>
+    </div>
+  </section>
+  <section id="profileView" class="view">
+    <button class="btn btn-light back-btn" onclick="showHome()">← Wróć na stronę główną</button>
+    <div class="panel profile-card">
+      <div class="profile-avatar">👤</div>
+      <h2 id="profileUsername">Ładowanie profilu...</h2>
+      <p id="profileEmail" class="muted"></p>
+      <div class="profile-stats">
+        <div class="profile-stat"><strong id="profilePoints">0</strong><span>Punkty</span></div>
+        <div class="profile-stat"><strong id="profileSolved">0</strong><span>Ukończone quizy</span></div>
+        <div class="profile-stat"><strong id="profileRank">—</strong><span>Miejsce w rankingu</span></div>
+      </div>
+      <p id="profileRole" class="profile-role"></p>
+      <button class="btn btn-primary" onclick="loadProfile()">Odśwież profil</button>
     </div>
   </section>
 </main>
