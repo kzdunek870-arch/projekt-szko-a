@@ -1,0 +1,1 @@
+jak coś nie działa to wina skryptu bo czasami działa a czasami nie jest zapisana stara wersja na wszelki wypadek tam wszystko działa bez profilu 
